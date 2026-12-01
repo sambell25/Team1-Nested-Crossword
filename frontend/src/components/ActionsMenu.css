@@ -1,20 +1,16 @@
 .actions-menu {
-  position: relative;
+  position: fixed;
+  display: inline-block;
+  top: 20px;
+  right: 120px;
 }
 
 .actions-dropdown {
   position: absolute;
   top: 100%;
-  right: 0;
-  padding: 4px;
-  background-color: var(--bg);
-  border: 1px solid var(--border);
+  left: 0;
+  background-color: white;
+  border: 1px solid #ccc;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
   z-index: 1000;
-}
-
-.actions-dropdown button {
-  display: block;
-  width: 100%;
-  white-space: nowrap;
 }
