@@ -89,7 +89,7 @@ function App() {
         <h1>WordNest Crossword</h1>
         {/* ActionsMenu calls onResetPuzzle after the user confirms that they want to reset the puzzle */}
         {currentDetail.puzzle && (
-          <ActionsMenu onResetPuzzle={() => resetPuzzleRef.current?.()} /> 
+          <ActionsMenu onResetPuzzle={() => resetPuzzleRef.current?.()} />
         )}
       </header>
       <section className="puzzle-picker" aria-label="Puzzle picker">
@@ -178,9 +178,9 @@ function App() {
       )}
       {/*pass the reset function ref to PuzzleGame*/}
       {currentDetail.puzzle && (
-        <PuzzleGame 
-          key={detailKey} 
-          puzzle={currentDetail.puzzle} 
+        <PuzzleGame
+          key={detailKey}
+          puzzle={currentDetail.puzzle}
           resetPuzzleRef={resetPuzzleRef}
         />
       )}

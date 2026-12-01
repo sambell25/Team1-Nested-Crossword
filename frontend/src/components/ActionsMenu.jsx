@@ -35,13 +35,19 @@ export default function ActionsMenu({ onResetPuzzle }) {
           <button type="button" disabled>
             Reveal Puzzle
           </button>
-          <button onClick={() => {
-            if(window.confirm('Are you sure you want to reset the puzzle?')){
-              // reset puzzle here
-              onResetPuzzle()
-              setIsOpen(false)
-            }
-          }}>Reset Puzzle</button>
+          <button
+            onClick={() => {
+              if (
+                window.confirm('Are you sure you want to reset the puzzle?')
+              ) {
+                // reset puzzle here
+                onResetPuzzle()
+                setIsOpen(false)
+              }
+            }}
+          >
+            Reset Puzzle
+          </button>
         </div>
       )}
     </div>
