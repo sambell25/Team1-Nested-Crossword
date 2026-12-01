@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ActionsMenu from './components/ActionsMenu'
 import Grid from './components/Grid'
 import HintPanel from './components/HintPanel'
@@ -6,8 +6,16 @@ import usePuzzleState from './hooks/usePuzzleState'
 import { listPuzzles, loadPuzzle } from './services/puzzleApi'
 import './App.css'
 
-function PuzzleGame({ puzzle }) {
+function PuzzleGame({ puzzle, resetPuzzleRef }) {
   const puzzleState = usePuzzleState(puzzle)
+
+  // make the resetPuzzle function available to the parent component with the ref
+  useEffect(() => {
+    resetPuzzleRef.current = puzzleState.resetPuzzle
+    return () => {
+      resetPuzzleRef.current = null
+    }
+  }, [resetPuzzleRef, puzzleState.resetPuzzle])
 
   return (
     <main className="layout">
@@ -31,6 +39,7 @@ function App() {
   const [detailAttempt, setDetailAttempt] = useState(0)
   const listKey = JSON.stringify([difficulty, offset, listAttempt])
   const detailKey = JSON.stringify([selectedId, detailAttempt])
+  const resetPuzzleRef = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -78,7 +87,10 @@ function App() {
     <div className="App">
       <header className="app-header">
         <h1>WordNest Crossword</h1>
-        <ActionsMenu />
+        {/* ActionsMenu calls onResetPuzzle after the user confirms that they want to reset the puzzle */}
+        {currentDetail.puzzle && (
+          <ActionsMenu onResetPuzzle={() => resetPuzzleRef.current?.()} /> 
+        )}
       </header>
       <section className="puzzle-picker" aria-label="Puzzle picker">
         <label>
@@ -164,8 +176,13 @@ function App() {
           </button>
         </>
       )}
+      {/*pass the reset function ref to PuzzleGame*/}
       {currentDetail.puzzle && (
-        <PuzzleGame key={detailKey} puzzle={currentDetail.puzzle} />
+        <PuzzleGame 
+          key={detailKey} 
+          puzzle={currentDetail.puzzle} 
+          resetPuzzleRef={resetPuzzleRef}
+        />
       )}
     </div>
   )

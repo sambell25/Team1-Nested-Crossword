@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import './ActionsMenu.css'
 
-export default function ActionsMenu() {
-  const [isOpen, setIsOpen] = useState(false)
+export default function ActionsMenu({ onResetPuzzle }) {
+  const [isOpen, setIsOpen] = useState(false) // state variable to track whether the dropdown menu is open or closed
 
   return (
+    // toggle dropdown menu open or closed
     <div className="actions-menu">
       <button
         type="button"
@@ -34,9 +35,13 @@ export default function ActionsMenu() {
           <button type="button" disabled>
             Reveal Puzzle
           </button>
-          <button type="button" disabled>
-            Reset Puzzle
-          </button>
+          <button onClick={() => {
+            if(window.confirm('Are you sure you want to reset the puzzle?')){
+              // reset puzzle here
+              onResetPuzzle()
+              setIsOpen(false)
+            }
+          }}>Reset Puzzle</button>
         </div>
       )}
     </div>

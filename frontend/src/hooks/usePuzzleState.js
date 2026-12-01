@@ -139,11 +139,20 @@ export default function usePuzzleState(puzzle) {
       ...current,
       [answerId]: (current[answerId] ?? 0) + 1,
     }))
+  
+  const resetPuzzle = () => {
+    // reset puzzle
+    setValues({})   // clear all entered letters
+    setHintCounts({}) // clear all revealed hints
+    setActive({row:0, col: 1})   // set selected square to first cell of 1 across
+    setDirection('across')  // change direction to 'across'
+  }
 
   return {
     puzzle,
     grid,
     values,
+    resetPuzzle,
     hintCounts,
     revealHint,
     // active-cell / navigation
@@ -157,3 +166,5 @@ export default function usePuzzleState(puzzle) {
     ...checks,
   }
 }
+
+
