@@ -20,7 +20,7 @@ function App() {
           <HintPanel puzzleState={puzzleState} />
         </aside>
         <aside className="layout-actions">
-          <ActionsMenu />
+          <ActionsMenu activeKey={puzzleState.activeKey} />
         </aside>
       </main>
     </div>
