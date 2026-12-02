@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { buildGrid, getAnswerCells } from '../services/puzzleGrid'
 import useAnswerChecks from './useAnswerChecks'
+import { useStopwatch } from './useStopwatch'
 
 const keyOf = (cell) => `${cell.row},${cell.col}`
 
@@ -9,7 +10,17 @@ export default function usePuzzleState(puzzle) {
   const [values, setValues] = useState({})
   const [hintCounts, setHintCounts] = useState({})
   const checks = useAnswerChecks(puzzle, values, hintCounts)
-  const { lockedCells } = checks
+  const { lockedCells, completeAnswers } = checks
+
+  // Timer lives here so typing can be blocked while it's paused and the clock
+  // can be stopped when the puzzle is finished.
+  const {
+    seconds,
+    isRunning,
+    toggle: toggleTimer,
+    pause: pauseTimer,
+  } = useStopwatch()
+
   // The active cell and which direction we're typing in.
   const [active, setActive] = useState(null) // { row, col } | null
   const [direction, setDirection] = useState('across') // 'across' | 'down'
@@ -81,18 +92,20 @@ export default function usePuzzleState(puzzle) {
   // Type a letter into the active cell and step forward.
   const typeLetter = useCallback(
     (letter) => {
+      if (!isRunning) return // ignore input while the timer is paused
       if (!active) return
       const key = keyOf(active)
       if (lockedCells.has(key)) return
       setValues((current) => ({ ...current, [key]: letter }))
       advance()
     },
-    [active, advance, lockedCells],
+    [active, advance, lockedCells, isRunning],
   )
 
   // Backspace: clear current cell, or if it's already empty, step back and
   // clear the previous cell.
   const backspace = useCallback(() => {
+    if (!isRunning) return // ignore edits while the timer is paused
     if (!active || !activeEntry) return
     const key = keyOf(active)
     if (lockedCells.has(key)) return
@@ -111,7 +124,7 @@ export default function usePuzzleState(puzzle) {
     if (lockedCells.has(prevKey)) return
     setActive({ row: prev.row, col: prev.col })
     setValues((current) => ({ ...current, [prevKey]: '' }))
-  }, [active, activeEntry, lockedCells, values])
+  }, [active, activeEntry, lockedCells, values, isRunning])
 
   // Arrow-key movement. Left/right force across, up/down force down.
   const move = useCallback(
@@ -140,6 +153,15 @@ export default function usePuzzleState(puzzle) {
       [answerId]: (current[answerId] ?? 0) + 1,
     }))
 
+  // The puzzle is done when every answer has been confirmed correct. Stop the
+  // clock once that happens.
+  const isComplete =
+    puzzle.answers.length > 0 && completeAnswers.size === puzzle.answers.length
+
+  useEffect(() => {
+    if (isComplete) pauseTimer()
+  }, [isComplete, pauseTimer])
+
   const resetPuzzle = () => {
     // reset puzzle
     setValues({}) // clear all entered letters
@@ -163,6 +185,11 @@ export default function usePuzzleState(puzzle) {
     typeLetter,
     backspace,
     move,
+    // timer
+    seconds,
+    isRunning,
+    toggleTimer,
+    isComplete,
     ...checks,
   }
 }

@@ -1,9 +1,7 @@
-import { formatTime, useStopwatch } from '../hooks/useStopwatch'
+import { formatTime } from '../hooks/useStopwatch'
 import './Timer.css'
 
-export default function Timer() {
-  const { seconds, isRunning, toggle } = useStopwatch()
-
+export default function Timer({ seconds, isRunning, toggle }) {
   return (
     <div className="timer" role="group" aria-label="Puzzle timer">
       <span className="timer-display" role="timer">

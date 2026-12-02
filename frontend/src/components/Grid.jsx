@@ -16,6 +16,9 @@ export default function Grid({ puzzleState }) {
     typeLetter,
     backspace,
     move,
+    seconds,
+    isRunning,
+    toggleTimer,
   } = puzzleState
   const activeInput = useRef(null)
 
@@ -55,7 +58,7 @@ export default function Grid({ puzzleState }) {
 
   return (
     <div className="crossword-container">
-      <Timer />
+      <Timer seconds={seconds} isRunning={isRunning} toggle={toggleTimer} />
       <div
         className="grid-board"
         style={{

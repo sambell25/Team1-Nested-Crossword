@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatTime } from '../hooks/useStopwatch'
+import { formatTime, useStopwatch } from '../hooks/useStopwatch'
 import Timer from './Timer'
 
 describe('formatTime', () => {
@@ -16,6 +16,13 @@ describe('formatTime', () => {
     expect(formatTime(3661)).toBe('1:01:01')
   })
 })
+
+// Timer is presentational, so drive it through the stopwatch the same way the
+// app does (via usePuzzleState).
+function TimerHarness() {
+  const { seconds, isRunning, toggle } = useStopwatch()
+  return <Timer seconds={seconds} isRunning={isRunning} toggle={toggle} />
+}
 
 describe('Timer', () => {
   beforeEach(() => {
@@ -39,7 +46,7 @@ describe('Timer', () => {
   const display = () => screen.getByRole('timer').textContent
 
   it('starts at zero and counts up', () => {
-    render(<Timer />)
+    render(<TimerHarness />)
     expect(display()).toBe('00:00')
 
     advance(3000)
@@ -50,7 +57,7 @@ describe('Timer', () => {
   })
 
   it('stops while paused and continues from where it left off', () => {
-    render(<Timer />)
+    render(<TimerHarness />)
     advance(2000)
 
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
@@ -63,7 +70,7 @@ describe('Timer', () => {
   })
 
   it('catches up when timer callbacks are delayed', () => {
-    render(<Timer />)
+    render(<TimerHarness />)
     // Simulate a throttled background tab: the clock moves on but the
     // interval doesn't fire, then a single tick arrives.
     act(() => vi.setSystemTime(Date.now() + 90_000))
