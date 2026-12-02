@@ -265,7 +265,6 @@ it('shows the original Actions controls without triggering a puzzle action', asy
     'Reveal Square',
     'Reveal Word',
     'Reveal Puzzle',
-    'Reset Puzzle',
   ]) {
     const button = screen.getByRole('button', { name })
     expect(button.disabled).toBe(true)

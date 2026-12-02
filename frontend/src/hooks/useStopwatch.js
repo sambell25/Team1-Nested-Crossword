@@ -39,6 +39,7 @@ export function useStopwatch() {
   }, [isRunning])
 
   const toggle = () => setIsRunning((running) => !running)
+  const pause = () => setIsRunning(false)
 
-  return { seconds, isRunning, toggle }
+  return { seconds, isRunning, toggle, pause }
 }
