@@ -3,9 +3,9 @@
 
 CMSC 447 team project for creating and solving crossword puzzles with nested clues.
 
-Frontend Setup:
+Frontend local setup:
 cd frontend
 npm install
 npm run dev
 
-Hosted at: https://magnificent-syrniki-b569e0.netlify.app/
+Hosted online at: https://magnificent-syrniki-b569e0.netlify.app/
